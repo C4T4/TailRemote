@@ -15,7 +15,8 @@ struct CredentialTestView: View {
             if session.showsRemoteScreen {
                 RemoteDesktopView()
             } else {
-                ConnectView(passwordStore: Self.store, defaults: Self.defaults)
+                // Keep the system password manager out of synthetic sign-ins.
+                ConnectView(passwordStore: Self.store, defaults: Self.defaults, passwordContentType: .oneTimeCode)
             }
         }
         .environmentObject(session)

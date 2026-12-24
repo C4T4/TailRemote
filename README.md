@@ -47,6 +47,22 @@ You need a Mac, an iPhone with iOS 17+, Xcode, and [Tailscale](https://tailscale
 iPhone; the matching Mac and username will have the password filled in next time,
 including after closing the app. Turn the toggle off to remove that saved password.
 
+### Personal iPad builds
+
+For a native iPad build, select the **TailRemote** app target and change **Build
+Settings → Targeted Device Family** to **iPhone, iPad** locally. Choose your iPad
+as the run destination and follow the same signing steps above. The project still
+defaults to iPhone. You can also try the layout without editing the project:
+
+```sh
+xcodebuild -project TailRemote.xcodeproj -scheme TailRemote \
+  -destination 'platform=iOS Simulator,name=iPad mini (A17 Pro)' \
+  TARGETED_DEVICE_FAMILY=1,2 -parallel-testing-enabled NO test
+```
+
+Wide iPad windows put the sign-in form beside the introduction. Narrow windows
+and accessibility text sizes keep the single-column form.
+
 ### Import Macs from Tailscale
 
 On your Mac, with Tailscale connected, run:

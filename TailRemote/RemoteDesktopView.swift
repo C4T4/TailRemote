@@ -33,6 +33,7 @@ struct RemoteDesktopView: View {
                 }
                 Spacer()
                 toolbar
+                    .frame(maxWidth: UIDevice.current.userInterfaceIdiom == .pad ? 540 : .infinity)
                     .padding(.horizontal, 12)
                     .padding(.bottom, 8)
             }

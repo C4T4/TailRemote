@@ -228,7 +228,7 @@ final class VNCSession: NSObject, ObservableObject, VNCConnectionDelegate, Remot
         do {
             try passwordStore.save(password, for: key)
         } catch {
-            credentialStorageError = "Connected, but the password couldn’t be saved on this iPhone."
+            credentialStorageError = "Connected, but the password couldn’t be saved on this device."
         }
     }
 

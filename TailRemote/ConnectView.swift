@@ -3,6 +3,7 @@ import UniformTypeIdentifiers
 
 struct ConnectView: View {
     @EnvironmentObject private var session: VNCSession
+    @Environment(\.dynamicTypeSize) private var dynamicTypeSize
     @AppStorage("remoteHost") private var host = ""
     @AppStorage("remoteUsername") private var username = ""
     @AppStorage("rememberPassword") private var rememberPassword = true
@@ -16,8 +17,14 @@ struct ConnectView: View {
     @State private var importError: String?
 
     private let port: UInt16 = 5900
+    private let passwordContentType: UITextContentType
 
-    init(passwordStore: any RemotePasswordStoring = KeychainPasswordStore(), defaults: UserDefaults = .standard) {
+    init(
+        passwordStore: any RemotePasswordStoring = KeychainPasswordStore(),
+        defaults: UserDefaults = .standard,
+        passwordContentType: UITextContentType = .password
+    ) {
+        self.passwordContentType = passwordContentType
         _credentials = StateObject(wrappedValue: ConnectionCredentials(store: passwordStore))
         _savedMacs = StateObject(wrappedValue: SavedMacs(defaults: defaults))
     }
@@ -26,15 +33,28 @@ struct ConnectView: View {
         ZStack {
             AppTheme.ink.ignoresSafeArea()
 
-            ScrollView {
-                VStack(alignment: .leading, spacing: 28) {
-                    header
-                    connectionCard
-                    controlsHint
+            GeometryReader { proxy in
+                let wide = UIDevice.current.userInterfaceIdiom == .pad
+                    && proxy.size.width >= 900 && !dynamicTypeSize.isAccessibilitySize
+                let layout = wide
+                    ? AnyLayout(HStackLayout(spacing: 48))
+                    : AnyLayout(VStackLayout(alignment: .leading, spacing: 28))
+
+                ScrollView {
+                    layout {
+                        VStack(alignment: .leading, spacing: 28) {
+                            header
+                            if wide { controlsHint }
+                        }
+                        .frame(maxWidth: wide ? 360 : nil, alignment: .leading)
+                        connectionCard
+                        if !wide { controlsHint }
+                    }
+                    .frame(maxWidth: wide ? 948 : 540)
+                    .padding(.horizontal, 24)
+                    .padding(.vertical, 32)
+                    .frame(maxWidth: .infinity, minHeight: wide ? proxy.size.height : nil)
                 }
-                .frame(maxWidth: 540)
-                .padding(.horizontal, 24)
-                .padding(.vertical, 32)
             }
         }
         .onAppear(perform: prepareMacs)
@@ -103,7 +123,7 @@ struct ConnectView: View {
                 fieldLabel("PASSWORD")
                 SecureField("Mac login password", text: $credentials.password)
                     .accessibilityIdentifier("remote-password")
-                    .textContentType(.password)
+                    .textContentType(passwordContentType)
                     .submitLabel(.go)
                     .inputStyle()
                     .onSubmit(connect)
@@ -123,7 +143,7 @@ struct ConnectView: View {
                 .accessibilityIdentifier("remember-password")
                 .tint(AppTheme.tailBlue)
                 .font(.subheadline)
-                Text("Stored securely on this iPhone after signing in. Turn off to forget it.")
+                Text("Stored securely on this device after signing in. Turn off to forget it.")
                     .font(.caption)
                     .foregroundStyle(AppTheme.muted)
             }
